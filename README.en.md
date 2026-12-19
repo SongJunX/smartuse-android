@@ -2,7 +2,27 @@
 
 [한국어](README.md) · English · [Smartuse for iPhone](https://github.com/SongJunX/smartuse-iphone)
 
-Speak or type to find controls and review one action at a time in an Android app. Practice works without an account, an AI server or Accessibility access. Android 10 or newer is required.
+[0.3.0 debug APK for testing](https://github.com/SongJunX/smartuse-android/releases/tag/v0.3.0) · [Blocked action](docs/blocked.png)
+
+Move a blue pointer over a selected app using a floating trackpad. **Drag to move. Tap once to click at the arrow tip.** You can also say “Move to Search” or type a command. The pointer runs locally on Android 10+ with no server or account.
+
+<p align="center">
+  <img src="docs/live.png" width="32%" alt="실시간 포인터 설정 · Live pointer setup">
+  <img src="docs/drag.png" width="32%" alt="터치패드로 이동한 화살표 · Moved pointer, Count 0">
+  <img src="docs/pointer.png" width="32%" alt="별도 앱에서 실제로 클릭한 결과 · A Board, Count 1">
+</p>
+
+These screens show the Korean interface on Android 15. The [separate test app](docs/fixture/Board.java) registers an actual Coffee button press, changing Count 0 to Count 1.
+
+## Start a session
+
+1. Read the **Live pointer** disclosure. If you agree, tap **Agree, choose app and enable**. Select a non-sensitive app.
+2. Enable Smartuse in Android Accessibility within two minutes. The app you chose opens with a pointer and pad. If the time elapsed or access is already enabled, return to Smartuse, tap **Agree and start pointer**, and choose the app. If Android restricts access, read [Google’s guidance](https://support.google.com/android/answer/12623953?hl=en).
+3. Drag on the dark blue pad. Slow drags give finer control. Fast swipes travel farther. A short pad tap **clicks immediately without a second prompt**. Use **↑ / ↓** to move the panel out of the way.
+4. Tap **Speak** to issue a local command or **Type** to enter one and tap **Review**. Movement and find requests take effect immediately. For clicks requested by voice or text, edits, scrolling, Back and AI suggestions, review the proposed step and tap **Run**.
+5. **Hide** turns the pad into a movable waveform. Tap the waveform to restore the pad. Tap **End** or hold the waveform to stop. A session ends after five minutes, when the screen turns off, or when the device locks. Disable Accessibility access separately in Android Settings.
+
+For a trial without permissions, open **Practice** and press **Tap Music** or **Find Lights**. The practice cards only affect the practice room.
 
 ## Choose your language
 
@@ -23,16 +43,14 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 The debug APK is for testing. Use your own application ID, version scheme and signing credentials for distribution. Never commit keys or tokens.
 
-## Try it
-
-1. In **Practice**, press **Tap Music** and **Find Lights**. These cards only affect the practice room.
-2. For a real session, choose **App control**, read the disclosure, and enable Smartuse in Android Accessibility if you agree. If Android restricts the setting, read [Google’s guidance](https://support.google.com/android/answer/12623953?hl=en) first.
-3. Return to Smartuse, tap **Agree and choose an app**, and select a non-sensitive app. Tap the floating waveform to open the panel or drag it out of the way.
-4. Type a command or tap **Speak** to dictate. Tap **Review**. Local find requests show the item immediately. For other actions, check the details and tap **Run**.
-5. Tap **End** or hold the waveform to stop. **Hide** cancels the current request and returns to the waveform. A session ends after five minutes, when the screen turns off, or when the device locks. Disable the Accessibility permission separately in Android Settings.
+## Commands
 
 | English | 한국어 | Effect |
 | --- | --- | --- |
+| Move to Search | 검색으로 이동 | Put the pointer on a matching label. |
+| Move left 30 | 왼쪽 30 | Move left by 30dp. The default is 48dp. |
+| Center | 가운데 | Move to the center of the screen. |
+| Click here | 여기 클릭 | Review a single touch at the current tip. |
 | Find Search | 검색 찾아줘 | Briefly outline a matching item. |
 | Tap Maps | 지도 눌러줘 | Propose a click on a matching button. |
 | Type Seoul Forest | 서울숲 입력 | **Replace all text** in the input field you selected. |
@@ -52,9 +70,13 @@ adb reverse tcp:8787 tcp:8787
 node server/server.mjs
 ```
 
-In **App control → Connect AI**, enter `http://127.0.0.1:8787` and the generated Smartuse token. Other addresses require HTTPS. Select an app, type a goal and tap **Ask AI**. Review the server address and the exact items before pressing **Send**. A separate **Run** approval is required before an action. Close the server when finished, remove the port forwarding with `adb reverse --remove tcp:8787` and unset the environment variables.
+In **Live pointer → Connect AI**, enter `http://127.0.0.1:8787` and the generated Smartuse token. Other addresses require HTTPS. Select an app, tap **Type**, enter a goal and tap **Ask AI**. Review the server address and the exact items before pressing **Send**. A separate **Run** approval is required before an action. Close the server when finished, remove the port forwarding with `adb reverse --remove tcp:8787` and unset the environment variables.
 
 For a local integration test without an API key, run `node docs/fixture/mock.mjs` with a fresh Smartuse token. The [test fixture](docs/fixture/Board.java) is an independent app for checking taps and text input. Build it after the main APK with `bash docs/fixture/build.sh`, then install `docs/fixture/build/Board.apk` on your test emulator. Choose **A Board** in Smartuse and try `tap Coffee`. To test the mock, enter `coffee` and use **Ask AI**.
+
+## How it works
+
+The pointer is a non-interactive Android accessibility overlay. Dragging it requires no screen inspection or network calls. Tapping the pad checks the active app, bounds, visible windows and sensitive controls, then sends a touch using Android’s [dispatchGesture](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService#dispatchGesture(android.accessibilityservice.GestureDescription,android.accessibilityservice.AccessibilityService.GestureResultCallback,android.os.Handler)). Hardware mouse hover, secondary clicks and drag-and-drop are unsupported. Named taps use accessibility actions. Apps with custom-drawn controls may not expose usable labels.
 
 ## Privacy and limits
 

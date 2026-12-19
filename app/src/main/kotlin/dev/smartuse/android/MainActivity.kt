@@ -15,7 +15,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.*
 
 class MainActivity : Activity() {
-    private var live = false
+    private var live = true
     private var gateway: Gateway? = null
     private var disclosureAccepted = false
     private val rooms by lazy { listOf(tr(R.string.light), tr(R.string.music), tr(R.string.focus)) }
@@ -33,7 +33,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         result = tr(R.string.practice_instructions)
-        live = savedInstanceState?.getBoolean("live") ?: (GuideService.instance?.running == true)
+        live = savedInstanceState?.getBoolean("live") ?: true
         render()
     }
 
@@ -46,6 +46,7 @@ class MainActivity : Activity() {
         super.onResume()
         GuideService.onChanged = { if (live) render() }
         if (live) render()
+        if (GuideService.instance == null) GuideService.clearPending()
     }
 
     override fun onPause() {
@@ -90,8 +91,8 @@ class MainActivity : Activity() {
         header.put(label(if (GuideService.instance?.running == true) tr(R.string.session_running) else tr(R.string.session_idle),
             12, teal, 700).apply { pad(10, 7); background = round(0xffdcf8ef.toInt(), 20) }, wrap, left = 8)
         val tabs = content.put(stack(true).apply { pad(4); background = round(0xffdfe6f9.toInt(), 19) }, top = 22)
-        for ((i, text) in listOf(tr(R.string.practice_tab), tr(R.string.control_tab)).withIndex()) {
-            val selected = live == (i == 1)
+        for ((i, text) in listOf(tr(R.string.control_tab), tr(R.string.practice_tab)).withIndex()) {
+            val selected = live == (i == 0)
             tabs.put(button(text, if (selected) white else 0, if (selected) blue else cool) {
                 if (!selected) { live = !live; render() }
             }.apply { isSelected = selected; minHeight = dp(42) }, 0, weight = 1f)
@@ -204,10 +205,7 @@ class MainActivity : Activity() {
         info.put(label(tr(R.string.access_privacy), 14, cool), top = 10)
         info.put(button(if (service == null) tr(R.string.access_accept) else tr(R.string.app_accept)) {
             disclosureAccepted = true
-            if (service == null) {
-                runCatching { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
-                    .onFailure { toast(tr(R.string.access_manual)) }
-            } else chooseApp(service)
+            chooseApp()
         }, top = 18)
         info.put(button(tr(R.string.access_decline), mist, cool) {
             disclosureAccepted = false
@@ -220,7 +218,7 @@ class MainActivity : Activity() {
         content.put(label(tr(R.string.local_list), 15, cool), top = 7)
     }
 
-    private fun chooseApp(service: GuideService) {
+    private fun chooseApp() {
         if (!disclosureAccepted) return
         val query = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
         @Suppress("DEPRECATION")
@@ -234,13 +232,24 @@ class MainActivity : Activity() {
         val names = apps.map { "${it.first}\n${it.second.packageName}" }.toTypedArray()
         AlertDialog.Builder(this).setTitle(tr(R.string.choose_app)).setItems(names) { _, i ->
             val (title, info) = apps[i]
-            if (service !== GuideService.instance || !disclosureAccepted) return@setItems
+            if (!disclosureAccepted) return@setItems
+            val service = GuideService.instance
             runCatching {
                 val component = ComponentName(info.packageName, info.name)
-                service.begin(info.packageName, title, gateway)
+                if (service == null) {
+                    GuideService.prepare(component, title, gateway)
+                    startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                    toast(tr(R.string.access_manual))
+                } else {
+                    service.begin(component.packageName, title, gateway)
+                    startActivity(Intent.makeMainActivity(component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
                 gateway = null
-                startActivity(Intent.makeMainActivity(component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            }.onFailure { service.stop(); toast(tr(R.string.launch_failed)) }
+            }.onFailure {
+                GuideService.clearPending()
+                service?.stop()
+                toast(tr(if (service == null) R.string.access_manual else R.string.launch_failed))
+            }
         }.setNegativeButton(tr(R.string.cancel), null).show()
     }
 

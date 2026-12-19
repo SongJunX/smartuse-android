@@ -17,10 +17,13 @@ internal data class Snapshot(
 )
 
 internal class Screen(private val owner: String, private val service: AccessibilityService) {
+    private val controls = Regex("[\\p{Cc}\\p{Cf}]+")
     private val items = mutableListOf<Item>()
     private val targets = mutableMapOf<Int, Node>()
     private val buttons = mutableMapOf<Int, Node>()
     private val riskyButtons = mutableSetOf<Node>()
+    private val excluded = mutableListOf<Rect>()
+    private val frame = Rect()
     private val scrolls = linkedMapOf<String, Node>()
     private var visited = 0
     private val snap: Snapshot
@@ -36,6 +39,13 @@ internal class Screen(private val owner: String, private val service: Accessibil
         if (root.packageName?.toString() != owner || Commands.forbidden(owner)) {
             block(R.string.wrong_app)
         }
+        active.getBoundsInScreen(frame)
+        if (!frame.intersect(root.bounds())) block(R.string.no_tree)
+        for (window in visible) {
+            if (window.id != active.id && window.layer > active.layer && window.type != Window.TYPE_ACCESSIBILITY_OVERLAY) {
+                excluded += Rect().also(window::getBoundsInScreen)
+            }
+        }
         scan(root, "r", null, 0)
         val safe = items.map { if (buttons[it.id] in riskyButtons) it.copy(clickable = false) else it }
         snap = Snapshot(owner, active.id, safe, scrolls.keys.toList())
@@ -43,9 +53,25 @@ internal class Screen(private val owner: String, private val service: Accessibil
 
     fun snapshot(): Snapshot = snap
 
+    fun bounds(item: Item): Rect {
+        if (item !in snap.items) block(R.string.changed_screen)
+        return targets.getValue(item.id).bounds()
+    }
+
+    /** Validate against fresh bounds, even for manual clicks on custom-drawn content. */
+    fun authorizePoint(point: PixelPoint) {
+        val x = point.x.toInt()
+        val y = point.y.toInt()
+        if (!frame.contains(x, y) || excluded.any { it.contains(x, y) }) block(R.string.outside_target)
+        if (riskyButtons.any { it.bounds().contains(x, y) }) block(R.string.sensitive_tap)
+    }
+
     private fun scan(node: Node, path: String, parentButton: Node?, depth: Int) {
         if (++visited > 500 || depth > 36 || node.childCount > 300) block(R.string.too_complex)
-        if (node.packageName?.toString() != owner) return
+        if (node.packageName?.toString() != owner) {
+            if (node.isVisibleToUser) excluded += node.bounds()
+            return
+        }
         if (node.isPassword || (Build.VERSION.SDK_INT >= 34 && node.isAccessibilityDataSensitive) ||
             isSecret(node.inputType)) block(R.string.protected_field)
         val visible = node.isVisibleToUser
@@ -54,11 +80,12 @@ internal class Screen(private val owner: String, private val service: Accessibil
         if (visible && !rect.isEmpty) {
             val raw = if (node.isEditable) node.hintText?.toString().orEmpty().ifBlank { service.tr(R.string.input_field) }
                 else node.text?.toString().orEmpty().ifBlank { node.contentDescription?.toString().orEmpty() }
-            val label = raw.replace(Regex("[\\p{Cc}\\p{Cf}]+"), " ").trim()
+            val label = raw.replace(controls, " ").trim()
             if (Commands.restricted(label)) block(R.string.protected_screen)
-            if (click != null && (Commands.risky(label) || Commands.risky(node.contentDescription?.toString().orEmpty()))) {
-                riskyButtons.add(click)
+            if (Commands.risky(label) || Commands.risky(node.contentDescription?.toString().orEmpty())) {
+                if (click != null) riskyButtons.add(click) else excluded += rect
             }
+            if (!node.isEnabled && (node.isEditable || node.isClickable)) excluded += rect
             if (node.isScrollable && node.isEnabled) scrolls["$path:${rect.flattenToString()}"] = node
             if (items.size < 60 && label.isNotBlank() && label.length <= 120) {
                 val id = items.size + 1

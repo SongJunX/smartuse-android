@@ -1,6 +1,6 @@
 <resources>
     <!-- Explicit English takes priority over a secondary Korean locale. LanguageTest checks parity with the fallback. -->
-    <string name="guide_description">Find controls and review taps, typing, scrolling and back in one selected app. Speak or type. Only approved AI requests send your instruction and item labels to a server. Sessions last up to five minutes.</string>
+    <string name="guide_description">Move the visible pointer and tap in one app for five minutes. Trackpad taps click immediately. Smartuse checks labels for safety, reviews voice actions, and sends only approved AI requests to your server.</string>
     <string name="language_title">Language</string>
     <string name="language_system">System default</string>
     <string name="language_button">EN ▾</string>
@@ -12,7 +12,7 @@
     <string name="session_running">● Active</string>
     <string name="session_idle">● Ready</string>
     <string name="practice_tab">Practice</string>
-    <string name="control_tab">App control</string>
+    <string name="control_tab">Live pointer</string>
     <string name="practice_title">What shall we try?</string>
     <string name="practice_subtitle">Tap the waveform to speak, or type below.</string>
     <string name="voice_start">Start voice command</string>
@@ -31,20 +31,20 @@
     <string name="found_item">Highlighted “%1$s”.</string>
     <string name="practice_stopped">Practice stopped.</string>
     <string name="practice_external">Try this command in App control.</string>
-    <string name="live_title">One app at a time</string>
-    <string name="live_intro">Tap the blue waveform in the app you choose to open the command panel. Drag it to move it.</string>
+    <string name="live_title">Move, point, click</string>
+    <string name="live_intro">Choose an app. Drag on the floating pad to move the pointer. Tap the pad once to click at the arrow tip.</string>
     <string name="end_session">End session</string>
-    <string name="screen_access">Screen access</string>
-    <string name="access_purpose">Smartuse uses Android Accessibility to read text and buttons, highlight items, and perform one approved tap, text replacement, scroll or back action at a time.</string>
-    <string name="access_privacy">Sessions last up to five minutes in one app. Smartuse does not record the screen. Only AI requests send your instruction and item labels to a server after review. Avoid sensitive apps.</string>
-    <string name="access_accept">Agree and open Accessibility</string>
-    <string name="app_accept">Agree and choose an app</string>
-    <string name="access_manual">Open Settings → Accessibility and turn on Smartuse.</string>
+    <string name="screen_access">How it works</string>
+    <string name="access_purpose">Smartuse uses Accessibility to inspect controls and send touches. Your chosen app opens when access is enabled. Pad taps are immediate. Voice, text and AI actions ask first.</string>
+    <string name="access_privacy">One app for five minutes. No screen recording. Only approved AI requests send text and labels to your server. Avoid sensitive apps.</string>
+    <string name="access_accept">Agree, choose app and enable</string>
+    <string name="app_accept">Agree and start pointer</string>
+    <string name="access_manual">Enable Smartuse under Accessibility within two minutes.</string>
     <string name="access_decline">Decline and practice</string>
     <string name="configure_ai">Connect AI · optional</string>
     <string name="edit_ai">Edit or clear AI connection</string>
     <string name="local_examples">Local commands</string>
-    <string name="local_list">Find Search · Tap Maps · Scroll down\nType Seoul Forest · Go back · Stop</string>
+    <string name="local_list">Move to Search · Move left 30 · Click here\nTap Maps · Scroll down · Stop</string>
     <string name="no_apps">No eligible apps found.</string>
     <string name="choose_app">Choose an app for five minutes</string>
     <string name="launch_failed">Could not open the app.</string>
@@ -57,10 +57,10 @@
     <string name="apply_settings">Apply</string>
     <string name="bad_settings">Check the base URL and the 32–128 character server token.</string>
     <string name="review_command">Review</string>
-    <string name="bubble_label">Open Smartuse. Touch and hold to end the session.</string>
+    <string name="bubble_label">Show the trackpad. Hold to end the session.</string>
     <string name="collapse">Hide</string>
     <string name="stop">End</string>
-    <string name="command_hint">Try “Find Search”</string>
+    <string name="command_hint">Try “Move to Search”</string>
     <string name="voice_button">Speak</string>
     <string name="ask_ai">Ask AI</string>
     <string name="ai_action">AI suggestion · run once</string>
@@ -103,7 +103,6 @@
     <string name="asking_ai">Asking AI for a suggestion</string>
     <string name="ai_answer">AI response\n%1$s</string>
     <string name="action_rejected">The app declined this action. Try it manually.</string>
-    <string name="action_requested">Action requested.</string>
     <string name="request_failed">Could not process this request. Check the screen or server connection.</string>
     <string name="step_find">Highlight “%1$s”</string>
     <string name="step_tap">Tap “%1$s”</string>
@@ -122,4 +121,12 @@
     <string name="need_name">Name the item to find.</string>
     <string name="not_found">Could not find “%1$s” on this screen.</string>
     <string name="ambiguous">More than one match (%1$d). Use a more specific name.</string>
+    <string name="outside_target">Move the pointer onto the selected app, away from protected controls and other windows.</string>
+    <string name="move_panel">The pad covers this point. Use the arrow button to switch sides.</string>
+    <string name="keyboard">Type</string>
+    <string name="pad">Pad</string>
+    <string name="pad_title">Drag to move</string>
+    <string name="pad_subtitle">Tap to click</string>
+    <string name="tap_here">Click at the pointer tip</string>
+    <string name="flip_panel">Move the pad to the other edge</string>
 </resources>

@@ -22,6 +22,7 @@ internal class Controls(
     private val wm = service.getSystemService(WindowManager::class.java)
     private val ime = service.getSystemService(InputMethodManager::class.java)
     private var view: View? = null
+    private var trackpad: Trackpad? = null
     private var mark: View? = null
     private var clock: TextView? = null
     private var remaining = 300L
@@ -29,6 +30,27 @@ internal class Controls(
     private val height get() = service.resources.displayMetrics.heightPixels
     private var pointX = width - service.dp(72)
     private var pointY = height / 3
+    private var dockTop = false
+
+    fun avoid(y: Float) {
+        if (y > height * .62f) dockTop = true
+        if (y < height * .38f) dockTop = false
+    }
+
+    fun covers(point: PixelPoint): Boolean {
+        val panel = view ?: return true
+        if (!panel.isAttachedToWindow || panel.width == 0) return true
+        val location = IntArray(2)
+        panel.getLocationOnScreen(location)
+        return Rect(location[0], location[1], location[0] + panel.width, location[1] + panel.height)
+            .contains(point.x.toInt(), point.y.toInt())
+    }
+
+    fun warning(message: String): Boolean {
+        val pad = trackpad ?: return false
+        pad.warning(message)
+        return true
+    }
 
     fun time(seconds: Long) {
         remaining = seconds
@@ -42,6 +64,7 @@ internal class Controls(
         }
         mark?.let { runCatching { wm.removeViewImmediate(it) } }
         mark = null
+        trackpad = null
         clock = null
         view = null
     }
@@ -62,7 +85,7 @@ internal class Controls(
             contentDescription = tr(R.string.bubble_label)
             filterTouchesWhenObscured = true
             isFocusable = true
-            setOnClickListener { prompt() }
+            setOnClickListener { collapse() }
             setOnLongClickListener { stop(); true }
         }
         var x0 = 0f
@@ -122,13 +145,31 @@ internal class Controls(
         Unit
     }
 
-    private fun sheet(body: LinearLayout.(Params) -> Unit) = with(service) {
+    fun pad(): Unit = with(service) {
+        sheet(trackpad = true) {
+            val row = put(stack(true), top = 8)
+            row.put(Trackpad(service).apply {
+                this@Controls.trackpad = this
+                onMove = service::drag
+                setOnClickListener { service.click() }
+            }, 0, dp(106), weight = 1f)
+            val buttons = row.put(stack(), dp(88), left = 8)
+            buttons.put(button(tr(R.string.voice_button), blue, white) { listen() })
+            buttons.put(button(tr(R.string.keyboard), white, blue) { prompt() }, top = 6)
+        }
+    }
+
+    private fun sheet(trackpad: Boolean = false, body: LinearLayout.(Params) -> Unit) = with(service) {
         close()
         val p = params((width - dp(24)).coerceIn(dp(200), dp(430)), wrap).apply {
-            gravity = Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM
-            y = dp(14) + if (android.os.Build.VERSION.SDK_INT >= 30) {
-                wm.currentWindowMetrics.windowInsets.getInsets(android.view.WindowInsets.Type.navigationBars()).bottom
+            gravity = Gravity.CENTER_HORIZONTAL or if (dockTop) Gravity.TOP else Gravity.BOTTOM
+            y = dp(12) + if (android.os.Build.VERSION.SDK_INT >= 30) {
+                val insets = wm.currentWindowMetrics.windowInsets.getInsets(android.view.WindowInsets.Type.systemBars())
+                if (dockTop) insets.top else insets.bottom
             } else 0
+            // The pad contains just its controls and the selected app name.
+            // Text, credentials and approval prompts always remain capture-protected.
+            if (trackpad) flags = flags and Params.FLAG_SECURE.inv()
             @Suppress("DEPRECATION")
             softInputMode = Params.SOFT_INPUT_ADJUST_RESIZE
         }
@@ -141,7 +182,21 @@ internal class Controls(
         header.put(label(title, 14, ink, 700).apply { maxLines = 1 }, 0, weight = 1f, left = 7)
         clock = header.put(label("", 13, cool, 600), wrap)
         time(remaining)
-        header.put(button(tr(R.string.collapse), haze, blue) { collapse() }.apply { textSize = 13f; pad(10, 7); minHeight = dp(40) }, wrap, left = 10)
+        if (trackpad) {
+            header.put(button(if (dockTop) "↓" else "↑", white, blue) {
+                dockTop = !dockTop
+                this@Controls.pad()
+            }.apply {
+                contentDescription = tr(R.string.flip_panel)
+                textSize = 17f
+                pad(8, 2)
+                minWidth = dp(38)
+                minHeight = dp(40)
+            }, wrap, left = 6)
+        }
+        header.put(button(tr(if (trackpad) R.string.collapse else R.string.pad), haze, blue) {
+            if (trackpad) bubble() else collapse()
+        }.apply { textSize = 13f; pad(10, 7); minHeight = dp(40) }, wrap, left = 6)
         header.put(button(tr(R.string.stop), 0xffffe7ec.toInt(), red) { stop() }.apply { textSize = 13f; pad(10, 7); minHeight = dp(40) }, wrap, left = 6)
         root.body(p)
         view = root
@@ -175,10 +230,13 @@ internal class Controls(
         sheet { put(label(info, 15, cool, 600), top = 12) }
     }
 
-    fun confirm(step: Step, fromAI: Boolean, approved: () -> Unit) = with(service) {
+    fun confirmClick(approved: () -> Unit) = confirmTitle(service.tr(R.string.tap_here), false, approved)
+
+    fun confirm(step: Step, fromAI: Boolean, approved: () -> Unit) = confirmTitle(service.describe(step), fromAI, approved)
+
+    private fun confirmTitle(actionTitle: String, fromAI: Boolean, approved: () -> Unit) = with(service) {
         sheet {
             put(label(if (fromAI) tr(R.string.ai_action) else tr(R.string.run_once), 13, blue, 700), top = 12)
-            val actionTitle = service.describe(step)
             val text = label(actionTitle, 17, ink, 700)
             val scroll = ScrollView(this@with).apply { addView(text) }
             put(scroll, height = if (actionTitle.length > 54) dp(105) else wrap, top = 7)

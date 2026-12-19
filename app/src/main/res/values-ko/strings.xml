@@ -1,5 +1,5 @@
 <resources>
-    <string name="guide_description">선택한 앱의 화면 요소를 찾아 표시하고 승인한 명령을 한 번씩 실행합니다. 음성 또는 글로 요청할 수 있습니다. AI에 제안 요청 시 확인한 화면 제목과 요청만 서버에 전송합니다. 세션은 최대 5분입니다.</string>
+    <string name="guide_description">5분 동안 선택한 앱에서 포인터를 움직입니다. 패드를 짧게 누르면 바로 클릭합니다. Smartuse는 화면 항목을 확인하고 음성 동작은 승인을 받으며 AI 요청은 동의한 경우에만 서버로 보냅니다.</string>
     <string name="language_title">언어</string>
     <string name="language_system">시스템 기본값</string>
     <string name="language_button">KO ▾</string>
@@ -11,7 +11,7 @@
     <string name="session_running">● 세션 진행 중</string>
     <string name="session_idle">● 대기 중</string>
     <string name="practice_tab">연습하기</string>
-    <string name="control_tab">앱 제어</string>
+    <string name="control_tab">실시간 포인터</string>
     <string name="practice_title">무엇을 해볼까요?</string>
     <string name="practice_subtitle">파형을 누르고 말하거나 글로 입력하세요.</string>
     <string name="voice_start">음성 명령 시작</string>
@@ -30,20 +30,20 @@
     <string name="found_item">‘%1$s’ 위치를 표시했어요.</string>
     <string name="practice_stopped">연습을 멈췄어요.</string>
     <string name="practice_external">이 명령은 앱 제어에서 사용할 수 있어요.</string>
-    <string name="live_title">한 앱씩, 직접 확인하며</string>
-    <string name="live_intro">선택한 앱에서 파란 파형을 누르면 명령창이 열려요. 파형을 드래그해 옮길 수 있어요.</string>
+    <string name="live_title">손끝으로 움직이는 포인터</string>
+    <string name="live_intro">앱을 고르고 떠 있는 터치패드를 밀어 보세요. 화살표가 따라 움직입니다. 패드를 짧게 한 번 누르면 화살표 끝을 바로 클릭해요.</string>
     <string name="end_session">세션 끝내기</string>
-    <string name="screen_access">화면 접근 권한</string>
-    <string name="access_purpose">Smartuse는 접근성 서비스로 화면의 글자와 버튼을 확인해 위치를 표시하거나, 승인한 누르기·입력·스크롤·뒤로 가기를 한 번 실행합니다.</string>
-    <string name="access_privacy">선택한 앱에서만 최대 5분간 사용합니다. 화면을 녹화하지 않습니다. AI를 이용할 때만 요청과 항목 이름을 확인 후 서버에 보냅니다. 민감한 앱에서는 사용하지 마세요.</string>
-    <string name="access_accept">동의하고 접근성 설정 열기</string>
-    <string name="app_accept">동의하고 앱 선택하기</string>
-    <string name="access_manual">설정에서 접근성 → Smartuse를 켜세요.</string>
+    <string name="screen_access">사용 방법과 권한</string>
+    <string name="access_purpose">Smartuse는 접근성 서비스로 화면 요소를 확인하고 터치합니다. 권한을 켜면 선택한 앱이 열립니다. 패드 탭은 즉시 실행되고 음성·글·AI로 요청한 클릭은 먼저 묻습니다.</string>
+    <string name="access_privacy">한 앱에서 최대 5분간 사용합니다. 화면 녹화는 하지 않습니다. AI 요청을 승인하면 글과 항목 이름을 서버에 보냅니다. 민감한 앱은 피하세요.</string>
+    <string name="access_accept">동의하고 앱 선택 후 권한 켜기</string>
+    <string name="app_accept">동의하고 포인터 시작</string>
+    <string name="access_manual">2분 안에 접근성에서 Smartuse를 켜세요.</string>
     <string name="access_decline">거절하고 연습하기</string>
     <string name="configure_ai">AI 연결 설정  ·  선택 사항</string>
     <string name="edit_ai">AI 연결 정보 변경 또는 지우기</string>
     <string name="local_examples">로컬 명령 예시</string>
-    <string name="local_list">검색 찾아줘   ·   지도 눌러줘   ·   아래로\n서울숲 입력   ·   뒤로   ·   멈춰</string>
+    <string name="local_list">검색으로 이동 · 왼쪽 30 · 여기 클릭\n지도 눌러줘 · 아래로 · 멈춰</string>
     <string name="no_apps">선택할 수 있는 앱이 없어요.</string>
     <string name="choose_app">5분 동안 사용할 앱</string>
     <string name="launch_failed">앱을 열지 못했어요.</string>
@@ -56,10 +56,10 @@
     <string name="apply_settings">적용</string>
     <string name="bad_settings">서버 기본 주소와 32~128자 토큰을 확인하세요.</string>
     <string name="review_command">명령 확인</string>
-    <string name="bubble_label">Smartuse 열기 · 길게 누르면 세션 종료</string>
+    <string name="bubble_label">터치패드 열기 · 길게 누르면 세션 종료</string>
     <string name="collapse">접기</string>
     <string name="stop">종료</string>
-    <string name="command_hint">예: 검색 찾아줘</string>
+    <string name="command_hint">예: 검색으로 이동</string>
     <string name="voice_button">음성 입력</string>
     <string name="ask_ai">AI 제안</string>
     <string name="ai_action">AI 제안 · 한 번 실행</string>
@@ -102,7 +102,6 @@
     <string name="asking_ai">AI 제안 요청 중</string>
     <string name="ai_answer">AI 답변\n%1$s</string>
     <string name="action_rejected">앱에서 동작을 거절했어요. 직접 조작해 주세요.</string>
-    <string name="action_requested">앱에 동작을 요청했어요.</string>
     <string name="request_failed">요청을 처리하지 못했어요. 화면이나 서버 연결을 확인하세요.</string>
     <string name="step_find">‘%1$s’ 위치 표시</string>
     <string name="step_tap">‘%1$s’ 누르기</string>
@@ -121,4 +120,12 @@
     <string name="need_name">찾을 이름을 말해 주세요.</string>
     <string name="not_found">화면에서 ‘%1$s’을 찾지 못했어요.</string>
     <string name="ambiguous">같은 이름이 %1$d개예요. 더 구체적으로 말해 주세요.</string>
+    <string name="outside_target">선택한 앱 안에서 다른 창이나 보호된 버튼을 피해 포인터를 옮겨 주세요.</string>
+    <string name="move_panel">패드가 포인터를 가려요. 화살표 버튼으로 패드를 옮겨 주세요.</string>
+    <string name="keyboard">글 입력</string>
+    <string name="pad">패드</string>
+    <string name="pad_title">밀어서 이동</string>
+    <string name="pad_subtitle">짧게 눌러 클릭</string>
+    <string name="tap_here">현재 포인터 위치 클릭</string>
+    <string name="flip_panel">패드를 반대쪽으로 옮기기</string>
 </resources>

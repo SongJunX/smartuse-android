@@ -33,8 +33,9 @@ internal object Commands {
         Normalizer.normalize(label, Normalizer.Form.NFKC)
     )
 
+    private val punctuation = Regex("[^\\p{L}\\p{N}]")
     private fun norm(s: String) = Normalizer.normalize(s, Normalizer.Form.NFKC)
-        .lowercase(Locale.ROOT).replace(Regex("[^\\p{L}\\p{N}]"), "")
+        .lowercase(Locale.ROOT).replace(punctuation, "")
 
     fun restricted(label: String) = credentials.containsMatchIn(norm(label))
     fun risky(label: String) = sensitive.containsMatchIn(norm(label))
