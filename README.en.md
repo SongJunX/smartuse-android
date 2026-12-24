@@ -87,3 +87,7 @@ The app does not record the screen, save command histories or persist the server
 Independent community software inspired by [Skydive](https://openai.com/index/meet-skydive/). No affiliation with OpenAI, Google or Meta. Review the [Google Play Accessibility API policy](https://support.google.com/googleplay/android-developer/answer/10964491?hl=en) before considering store distribution.
 
 [MIT license](LICENSE) · [Gradle Wrapper license](gradle/wrapper/LICENSE)
+
+## About the developer
+
+[Jun Song](https://sjtech.ai/jun-song) develops Smartuse for Android. He also works on local AI at [SJTech](https://sjtech.ai/data-center-hardware), which supplies GPU servers and AI workstations. He shares hardware tests and model releases on X as [@songjun](https://x.com/songjun).
